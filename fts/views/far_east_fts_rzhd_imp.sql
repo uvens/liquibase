@@ -1,6 +1,64 @@
-CREATE LIVE VIEW IF NOT EXISTS fts.far_east_fts_rzhd_imp
+CREATE MATERIALIZED VIEW fts.far_east_fts_rzhd_imp
+REFRESH AFTER 1 DAY
+(
+
+    `fts_month` UInt8,
+
+    `fts_year` UInt16,
+
+    `inn` Nullable(String),
+
+    `company_name` Nullable(String),
+
+    `country_of_departure` Nullable(String),
+
+    `code_gng` Nullable(String),
+
+    `bay` Nullable(String),
+
+    `terminal` Nullable(String),
+
+    `telephone_number_compass` Nullable(String),
+
+    `email_compass` Nullable(String),
+
+    `region` Nullable(String),
+
+    `department` Nullable(String),
+
+    `manager` Nullable(String),
+
+    `sign_client` String,
+
+    `phone_number_crm` Nullable(String),
+
+    `email_crm` Nullable(String),
+
+    `count_containers_fts` Nullable(Int64),
+
+    `name_of_cargo` Nullable(String),
+
+    `name_of_cargo_gng` Nullable(String),
+
+    `destination_region` Nullable(String),
+
+    `rf_destination_station` Nullable(String),
+
+    `count_containers_ktk` Nullable(Int64),
+
+    `count_unique_containers_fts` UInt64,
+
+    `containers_fts_by_row` Nullable(Int64),
+
+    `count_unique_containers_ktk` UInt64,
+
+    `containers_ktk_by_row` Nullable(Int64)
+)
+ENGINE = MergeTree
+ORDER BY fts_month
+SETTINGS index_granularity = 8192
 AS SELECT
-	fts_month,
+    fts_month,
     fts_year,
     inn,
     company_name,
@@ -23,22 +81,26 @@ AS SELECT
     ktk.rf_destination_station AS rf_destination_station,
     ktk.count_containers_ktk AS count_containers_ktk,
     row_number() OVER (PARTITION BY fts_month,
- 	fts_year,
- 	inn,
- 	company_name,
- 	country_of_departure,
- 	code_gng,
- 	bay,
- 	terminal) AS count_unique_containers_fts,
-    if(count_unique_containers_fts = 1, count_containers_fts, NULL) AS containers_fts_by_row,
+ fts_year,
+ inn,
+ company_name,
+ country_of_departure,
+ code_gng,
+ bay,
+ terminal) AS count_unique_containers_fts,
+    if(count_unique_containers_fts = 1,
+ count_containers_fts,
+ NULL) AS containers_fts_by_row,
     row_number() OVER (PARTITION BY fts_month,
- 	fts_year,
- 	code_gng,
- 	ktk.name_of_cargo,
- 	ktk.destination_region,
- 	ktk.rf_destination_station,
- 	bay) AS count_unique_containers_ktk,
-    if(count_unique_containers_ktk = 1, ktk.count_containers_ktk, NULL) AS containers_ktk_by_row
+ fts_year,
+ code_gng,
+ ktk.name_of_cargo,
+ ktk.destination_region,
+ ktk.rf_destination_station,
+ bay) AS count_unique_containers_ktk,
+    if(count_unique_containers_ktk = 1,
+ ktk.count_containers_ktk,
+ NULL) AS containers_ktk_by_row
 FROM fts.fts_far_east AS f
 INNER JOIN
 (
@@ -50,15 +112,15 @@ INNER JOIN
         destination_region,
         rf_destination_station,
         multiIf((departure_region ILIKE '%ВЛАДИВОСТОКС%') OR (departure_region ILIKE '%ХАБАРОВСК%'),
-             'Дальневосточный',
-             (departure_region ILIKE '%СПБ-ВИТЕБСКИ%') OR (departure_region ILIKE '%САНКТ-ПЕТЕРБ%') OR (departure_region ILIKE '%КАЛИНИНГРАДС%'),
-             'Балтийский',
-             (departure_region ILIKE '%КРАСНОДАРСКИ%') OR (departure_region ILIKE '%ТУАПСИНСКИЙ%'),
-             'Азово-Черноморский',
-             NULL) AS ktk_bay,
+ 'Дальневосточный',
+ (departure_region ILIKE '%СПБ-ВИТЕБСКИ%') OR (departure_region ILIKE '%САНКТ-ПЕТЕРБ%') OR (departure_region ILIKE '%КАЛИНИНГРАДС%'),
+ 'Балтийский',
+ (departure_region ILIKE '%КРАСНОДАРСКИ%') OR (departure_region ILIKE '%ТУАПСИНСКИЙ%'),
+ 'Азово-Черноморский',
+ NULL) AS ktk_bay,
         sum(quantity_of_containers) AS count_containers_ktk
     FROM rzhd.rzhd_ktk_view AS rkv
-    WHERE (departure_year >= 2023) AND (departure_month >= 7) AND (type_of_transportation = 'Импорт') AND (cargo_code_gng IS NOT NULL) AND (length(cargo_code_according_to_the_harmonized_nomenclature_of_goods_gng) = 6) AND (ktk_bay IS NOT NULL)
+    WHERE (departure_year >= 2023) AND (type_of_transportation = 'Импорт') AND (cargo_code_gng IS NOT NULL) AND (length(cargo_code_according_to_the_harmonized_nomenclature_of_goods_gng) = 6) AND (ktk_bay IS NOT NULL)
     GROUP BY
         departure_month,
         departure_year,
@@ -77,5 +139,4 @@ LEFT JOIN
     FROM default.reference_tnved3 AS rt
     WHERE TextEx2 IS NOT NULL
 ) AS tnved ON f.code_gng = tnved.tnved_gng
-SETTINGS
-allow_experimental_live_view = 1
+SETTINGS allow_experimental_refreshable_materialized_view = 1;

@@ -1,78 +1,153 @@
-CREATE LIVE VIEW IF NOT EXISTS default.vsk_exp_view_cross_rzhd_ktk WITH REFRESH 86400
+CREATE MATERIALIZED VIEW default.all_enriched_cross_rzhd_nvrs
+REFRESH AFTER 1 DAY
+(
+
+    `shipment_year` Nullable(Int32),
+
+    `shipment_month` Nullable(Int32),
+
+    `container_number` Nullable(String),
+
+    `shipment_date` Nullable(Date),
+
+    `goods_name` Nullable(String),
+
+    `company_unified` Nullable(String),
+
+    `company_inn` Nullable(String),
+
+    `line_unified` Nullable(String),
+
+    `tracking_seaport_unified` Nullable(String),
+
+    `container_type_unified` Nullable(String),
+
+    `tracking_country_unified` Nullable(String),
+
+    `terminal` Nullable(String),
+
+    `is_empty` Nullable(Bool),
+
+    `departure_year` UInt16,
+
+    `departure_month` UInt8,
+
+    `departure_date` Date,
+
+    `container_no` Nullable(String),
+
+    `name_of_cargo` Nullable(String),
+
+    `common_shipper` Nullable(String),
+
+    `common_consignee` Nullable(String),
+
+    `rf_destination_station` Nullable(String),
+
+    `rf_departure_station` Nullable(String),
+
+    `destination_region` Nullable(String),
+
+    `type_of_special_container` Nullable(String),
+
+    `state_of_departure` Nullable(String),
+
+    `type_of_transportation` Nullable(String)
+)
+ENGINE = MergeTree
+ORDER BY departure_date
+SETTINGS index_granularity = 8192
 AS SELECT
-    vsk.month AS month,
-    vsk.year AS year,
-    vsk.container_number AS container_number,
-    vsk.goods_name AS goods_name,
-    vsk.tnved AS tnved,
-    vsk.shipper_name_unified AS company_name_unified,
-    vsk.shipper_inn AS company_inn,
-    vsk.tracking_seaport_unified AS tracking_seaport_unified,
-    vsk.tracking_country_unified AS tracking_country_unified,
-    vsk.line_unified AS line_unified,
-    vsk.container_type_unified AS container_type_unified,
-    vsk.container_size AS container_size,
-    vsk.terminal AS terminal,
-    vsk.direction AS direction,
-    ktk.departure_month AS departure_month,
-    ktk.departure_year AS departure_year,
-    ktk.departure_date AS departure_date,
-    ktk.container_no AS container_no,
-    ktk.cargo_according_to_the_harmonized_nomenclature_of_goods_gng AS cargo_according_to_the_harmonized_nomenclature_of_goods_gng,
-    ktk.cargo_code_according_to_the_harmonized_nomenclature_of_goods_gng AS cargo_code_according_to_the_harmonized_nomenclature_of_goods_gng,
-    ktk.common_shipper AS common_shipper,
-    ktk.common_consignee AS common_consignee,
-    ktk.departure_station_of_the_rf AS departure_station_of_the_rf,
-    ktk.rf_destination_station AS rf_destination_station,
-    ktk.type_of_transportation AS type_of_transportation,
-    ktk.container_type_unified AS ktk_container_type_unified,
-    ktk.name_of_cargo AS name_of_cargo,
-    ktk.departure_region AS departure_region,
-    ktk.destination_region AS destination_region,
-    ktk.destination_road AS road,
-    mcv.manager AS manager,
-    mcv.department AS department
-FROM default.export_vsk_enriched AS vsk
-INNER JOIN rzhd.rzhd_ktk_view AS ktk ON vsk.container_number = ktk.container_no AND (vsk.is_empty = FALSE)
-    AND ktk.name_of_cargo not in ('КОНТ УН ПРИВ', 'КОНТЕЙН СП ПРИВ', 'КОНТ УН НОВЫЕ')
-LEFT JOIN crm.managers_clients_view AS mcv
-	ON vsk.shipper_inn = mcv.kc_inn
-WHERE (ktk.rf_destination_station ILIKE '%НАХОДКА%') AND (vsk.year > 2022)
-    AND (ktk.departure_year > 2022) AND (vsk.direction = 'export')
-    AND (makeDate(vsk.year, vsk.month, 1) BETWEEN makeDate(ktk.departure_year, ktk.departure_month, 1)
-    AND addMonths(makeDate(ktk.departure_year, ktk.departure_month, 1), 1))
+    ae.year AS shipment_year,
+    ae.month AS shipment_month,
+    ae.container_number,
+    ae.shipment_date,
+    ae.goods_name,
+    ae.company_unified,
+    ae.company_inn,
+    ae.line_unified,
+    ae.tracking_seaport_unified,
+    ae.container_type_unified,
+    ae.tracking_country_unified,
+    ae.terminal,
+    ae.is_empty,
+    nvrs.departure_year,
+    nvrs.departure_month,
+    nvrs.departure_date,
+    nvrs.container_no,
+    nvrs.name_of_cargo,
+    nvrs.common_shipper,
+    nvrs.common_consignee,
+    nvrs.rf_destination_station,
+    nvrs.departure_station_of_the_rf AS rf_departure_station,
+    nvrs.destination_region,
+    nvrs.type_of_special_container,
+    nvrs.state_of_departure,
+    nvrs.type_of_transportation
+FROM default.all_enriched AS ae
+INNER JOIN
+(
+    SELECT
+        departure_year,
+        departure_month,
+        departure_date,
+        container_no,
+        name_of_cargo,
+        type_of_transportation,
+        common_shipper,
+        common_consignee,
+        rf_destination_station,
+        destination_region,
+        departure_station_of_the_rf,
+        type_of_special_container,
+        state_of_departure
+    FROM rzhd.rzhd_novorossiysk_view AS rnv
+    WHERE (container_no != '0') AND (((departure_month > 3) AND (departure_year = 2023)) OR (departure_year >= 2024)) AND (departure_station_of_the_rf ILIKE '%НОВОРОС%') AND (name_of_cargo NOT IN ('КОНТ УН ПРИВ',
+ 'КОНТЕЙН СП ПРИВ'))
+    GROUP BY
+        departure_year,
+        departure_month,
+        departure_date,
+        container_no,
+        name_of_cargo,
+        type_of_transportation,
+        common_shipper,
+        common_consignee,
+        rf_destination_station,
+        destination_region,
+        departure_station_of_the_rf,
+        type_of_special_container,
+        state_of_departure
+) AS nvrs ON (ae.year = nvrs.departure_year) AND (ae.month = nvrs.departure_month) AND (ae.container_number = nvrs.container_no)
+WHERE (((ae.year = 2023) AND (ae.month > 3)) OR (ae.year >= 2024)) AND (ae.direction = 'import') AND (ae.is_empty = false) AND (ae.terminal IN ('НУТЭП',
+ 'НЛЭ')) AND (goods_name NOT IN ('КОНТЕЙНЕР МОРСКОЙ УНИВЕРСАЛЬНЫЙ',
+ 'контейнер',
+ 'КОНТЕЙНЕР КРУПНОТОННАЖНЫЙ 40 ФУТОВЫЙ УНИВЕРСАЛЬНЫЙ БЫВШИЙ В УПОТРЕБЛЕНИИ'))
 GROUP BY
-    vsk.month,
-    vsk.year,
-    vsk.container_number,
-    vsk.goods_name,
-    vsk.tnved,
-    company_name_unified,
-    company_inn,
-    vsk.tracking_seaport_unified,
-    vsk.tracking_country_unified,
-    vsk.line_unified,
-    vsk.container_type_unified,
-    vsk.container_size,
-    vsk.terminal,
-    vsk.direction,
-    ktk.departure_month,
-    ktk.departure_year,
-    ktk.departure_date,
-    ktk.container_no,
-    ktk.cargo_according_to_the_harmonized_nomenclature_of_goods_gng,
-    ktk.cargo_code_according_to_the_harmonized_nomenclature_of_goods_gng,
-    ktk.common_shipper,
-    ktk.common_consignee,
-    ktk.departure_station_of_the_rf,
-    ktk.rf_destination_station,
-    ktk.type_of_transportation,
-    ktk_container_type_unified,
-    ktk.name_of_cargo,
-    ktk.departure_region,
-    ktk.destination_region,
-    road,
-    mcv.manager,
-    mcv.department
-SETTINGS
-allow_experimental_live_view = 1
+    ae.year,
+    ae.month,
+    ae.container_number,
+    ae.shipment_date,
+    ae.goods_name,
+    ae.company_unified,
+    ae.company_inn,
+    ae.line_unified,
+    ae.tracking_seaport_unified,
+    ae.container_type_unified,
+    ae.tracking_country_unified,
+    ae.terminal,
+    ae.is_empty,
+    nvrs.departure_year,
+    nvrs.departure_month,
+    nvrs.departure_date,
+    nvrs.container_no,
+    nvrs.name_of_cargo,
+    nvrs.common_shipper,
+    nvrs.common_consignee,
+    nvrs.rf_destination_station,
+    nvrs.departure_station_of_the_rf,
+    nvrs.destination_region,
+    nvrs.type_of_special_container,
+    nvrs.state_of_departure,
+    nvrs.type_of_transportation
+SETTINGS allow_experimental_refreshable_materialized_view = 1;
