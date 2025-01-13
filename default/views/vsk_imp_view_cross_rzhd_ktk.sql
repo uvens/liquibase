@@ -1,4 +1,86 @@
-CREATE LIVE VIEW IF NOT EXISTS default.vsk_imp_view_cross_rzhd_ktk WITH REFRESH 86400
+CREATE MATERIALIZED VIEW default.vsk_imp_view_cross_rzhd_ktk
+REFRESH AFTER 1 DAY
+(
+
+    `month` Int32,
+
+    `year` Nullable(Int32),
+
+    `container_number` Nullable(String),
+
+    `goods_name` Nullable(String),
+
+    `tnved` Nullable(String),
+
+    `company_name_unified` Nullable(String),
+
+    `company_inn` Nullable(String),
+
+    `tracking_seaport_unified` Nullable(String),
+
+    `tracking_country_unified` Nullable(String),
+
+    `line_unified` Nullable(String),
+
+    `container_type_unified` Nullable(String),
+
+    `container_size` Nullable(Int32),
+
+    `terminal` Nullable(String),
+
+    `destination_station` Nullable(String),
+
+    `station_ukp` Nullable(String),
+
+    `direction` Nullable(String),
+
+    `departure_month` UInt8,
+
+    `departure_year` UInt16,
+
+    `departure_date` Date,
+
+    `container_no` Nullable(String),
+
+    `cargo_according_to_the_harmonized_nomenclature_of_goods_gng` Nullable(String),
+
+    `cargo_code_according_to_the_harmonized_nomenclature_of_goods_gng` Nullable(String),
+
+    `common_shipper` Nullable(String),
+
+    `common_consignee` Nullable(String),
+
+    `departure_station_of_the_rf` Nullable(String),
+
+    `rf_destination_station` Nullable(String),
+
+    `type_of_transportation` Nullable(String),
+
+    `ktk_container_type_unified` Nullable(String),
+
+    `name_of_cargo` Nullable(String),
+
+    `departure_region` Nullable(String),
+
+    `destination_region` Nullable(String),
+
+    `road` Nullable(String),
+
+    `manager` Nullable(String),
+
+    `department` Nullable(String),
+
+    `phone_number_crm` Nullable(String),
+
+    `email_crm` Nullable(String),
+
+    `telephone_number_compass` Nullable(String),
+
+    `email_compass` Nullable(String)
+)
+ENGINE = MergeTree
+ORDER BY month
+SETTINGS index_granularity = 8192
 AS SELECT
     vsk.month AS month,
     vsk.year AS year,
@@ -33,14 +115,17 @@ AS SELECT
     ktk.destination_region AS destination_region,
     ktk.departure_road AS road,
     mcv.manager AS manager,
-    mcv.department AS department
+    mcv.department AS department,
+    mcv.telephone1 AS phone_number_crm,
+    mcv.emailaddress1 AS email_crm,
+    rc.telephone_number AS telephone_number_compass,
+    rc.email AS email_compass
 FROM default.import_vsk_enriched AS vsk
-INNER JOIN rzhd.rzhd_ktk_view AS ktk ON (vsk.year = ktk.departure_year)
-    AND (vsk.month = ktk.departure_month) AND (vsk.container_number = ktk.container_no)
-    AND (ktk.common_consignee != 'ООО "ВСК"') AND (vsk.is_empty = FALSE)
-    AND ktk.name_of_cargo not in ('КОНТ УН ПРИВ', 'КОНТЕЙН СП ПРИВ', 'КОНТ УН НОВЫЕ')
-LEFT JOIN crm.managers_clients_view AS mcv
-	ON vsk.consignee_inn = mcv.kc_inn
+INNER JOIN rzhd.rzhd_ktk_view AS ktk ON (vsk.year = ktk.departure_year) AND (vsk.month = ktk.departure_month) AND (vsk.container_number = ktk.container_no) AND (ktk.common_consignee != 'ООО "ВСК"') AND (vsk.is_empty = false) AND (ktk.name_of_cargo NOT IN ('КОНТ УН ПРИВ',
+ 'КОНТЕЙН СП ПРИВ',
+ 'КОНТ УН НОВЫЕ'))
+LEFT JOIN crm.managers_clients_view AS mcv ON vsk.consignee_inn = mcv.kc_inn
+LEFT JOIN default.reference_compass AS rc ON rc.inn = vsk.consignee_inn
 WHERE (ktk.departure_station_of_the_rf ILIKE '%НАХОДКА%') AND (vsk.year > 2022) AND (ktk.departure_year > 2022) AND (vsk.direction = 'import')
 GROUP BY
     vsk.month,
@@ -77,6 +162,9 @@ GROUP BY
     ktk.destination_region,
     ktk.departure_road,
     mcv.manager,
-    mcv.department
-SETTINGS
-allow_experimental_live_view = 1
+    mcv.department,
+    mcv.telephone1,
+    mcv.emailaddress1,
+    rc.telephone_number,
+    rc.email
+SETTINGS allow_experimental_refreshable_materialized_view = 1;

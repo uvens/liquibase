@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS DataCore.marginality_orders_by_act_date
 
     `act_creation_date` Nullable(Date32),
 
+    `act_creation_date_max` Nullable(Date32),
+
     `original_act_creation_date_string` Nullable(String),
 
     `department` Nullable(String),

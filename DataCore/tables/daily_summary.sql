@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS DataCore.daily_summary
 
     `damages_note` Nullable(String),
 
-    `motion_date` Nullable(Date32),
+    `motion_date` Nullable(DateTime64),
 
     `original_motion_date_string` Nullable(String),
 
