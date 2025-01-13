@@ -106,7 +106,9 @@ AS SELECT
     rzhd_ktk.group_of_cargo_co21 AS group_of_cargo_co21,
     rzhd_ktk.wagon_subtype_according_to_co29 AS wagon_subtype_according_to_co29,
     rzhd_ktk.wagon_type AS wagon_type,
+    rzhd_ktk.is_obsolete AS is_obsolete,
     rzhd_ktk.original_file_name AS original_file_name,
     rzhd_ktk.original_file_parsed_on AS original_file_parsed_on,
     rzhd_ktk.original_file_index AS original_file_index
    FROM rzhd.rzhd_ktk
+   WHERE is_obsolete = false
