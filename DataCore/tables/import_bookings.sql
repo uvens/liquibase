@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS DataCore.import_bookings
 
     `client` Nullable(String),
 
+    `container_owner` Nullable(String),
+
     `load_port_bay` Nullable(String),
 
     `etd` Nullable(Date32),

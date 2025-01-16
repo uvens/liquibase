@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS DataCore.export_bookings
 
     `client` Nullable(String),
 
+    `container_owner` Nullable(String),
+
     `load_port_bay` Nullable(String),
 
     `cargo_readiness` Nullable(Date32),

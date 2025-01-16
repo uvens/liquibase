@@ -28,6 +28,12 @@ CREATE TABLE IF NOT EXISTS DataCore.ruscon_products
 
     `direction` Nullable(String),
 
+    `container_size` Nullable(Int32),
+
+    `container_type` Nullable(String),
+
+    `container_count` Nullable(Int32),
+
     `container_count_40` Nullable(Int32),
 
     `container_count_20` Nullable(Int32),
@@ -38,7 +44,23 @@ CREATE TABLE IF NOT EXISTS DataCore.ruscon_products
 
     `kp_amount` Nullable(Decimal128(12)),
 
+    `kp_amount_cost` Nullable(Decimal128(12)),
+
     `kp_margin` Nullable(Decimal128(12)),
+
+    `kp_margin_amount` Nullable(Decimal128(12)),
+
+    `kp_margin_container` Nullable(Decimal128(12)),
+
+    `kp_revenue_rate_container` Nullable(Decimal128(12)),
+
+    `kp_cost_container` Nullable(Decimal128(12)),
+
+    `discharge_point` Nullable(String),
+
+    `loading_point` Nullable(String),
+
+    `dangerous` Nullable(Bool),
 
     `original_kp_date_string` Nullable(String),
 
