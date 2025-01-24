@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS DataCore.common_sales_plan
 
     `teu` Nullable(Int32),
 
+    `profit_plan_thousand_rub` Nullable(Decimal(38, 12)),
+
+    `costs_plan_thousand_rub` Nullable(Decimal(38, 12)),
+
+    `margin_plan_thousand_rub` Nullable(Decimal(38, 12)),
+
     `co_executor_rate_per_unite_marine` Nullable(Decimal(38, 12)),
 
     `co_executor_rate_per_unite_port` Nullable(Decimal(38, 12)),
