@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS DataCore.daily_summary
 
     `direction` Nullable(String),
 
-    `cargo_weight` Nullable(Decimal(10, 3)),,
+    `cargo_weight` Nullable(Decimal(10, 3)),
 
     `consignment_imp` Nullable(String),
 
