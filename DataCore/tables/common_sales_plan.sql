@@ -28,9 +28,9 @@ CREATE TABLE IF NOT EXISTS DataCore.common_sales_plan
 
     `year` Nullable(Int32),
 
-    `container_count` Nullable(Int32),
+    `container_count` Nullable(Decimal(38, 12)),
 
-    `teu` Nullable(Int32),
+    `teu` Nullable(Decimal(38, 12)),
 
     `profit_plan_thousand_rub` Nullable(Decimal(38, 12)),
 
