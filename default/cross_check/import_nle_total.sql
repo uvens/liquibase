@@ -7,8 +7,8 @@ AS SELECT
     tmp2.is_empty AS is_empty,
     tmp2.is_ref AS is_ref,
     sum(tmp2.teu) AS teu_total
-   FROM ( SELECT import_enriched.shipment_month AS month,
-            import_enriched.shipment_year AS year,
+   FROM ( SELECT import_enriched.month_parsed_on AS month,
+            import_enriched.year_parsed_on AS year,
             import_enriched.terminal AS terminal,
             import_enriched.direction AS direction,
             import_enriched.is_empty AS is_empty,

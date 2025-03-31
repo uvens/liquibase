@@ -10,8 +10,8 @@ AS SELECT
     count(ec3.container_size) AS total_count,
     sum(ec3.cargo_count) AS cargo_count,
     sum(ec3.records_count) AS records_count,
-    min(ec3.teu) AS teu,
-    count(ec3.container_size) * min(ec3.teu) AS total_teu,
+    coalesce(nullIf(min(ec3.teu), 0), toInt32(container_size / 20)) AS teu,
+    count(ec3.container_size) * teu AS total_teu,
     ec3.terminal AS terminal
    FROM default.export_combined_cargo_check ec3
   WHERE ec3.terminal = 'НУТЭП'
