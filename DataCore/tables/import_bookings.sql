@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS DataCore.import_bookings
 
     `direction` Nullable(String),
 
-    `freight_rate` Nullable(Int32),
+    `freight_rate` Nullable(Decimal128(12)),
 
     `remarks` Nullable(String),
 

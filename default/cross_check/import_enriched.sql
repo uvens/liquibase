@@ -29,7 +29,7 @@ AS SELECT
             ELSE false
         END AS is_empty,
     import.goods_name AS goods_name,
-    import.tnved AS tnved,
+    if(import.tnved = '', NULL, import.tnved) AS tnved,
     rt.group_tnved AS tnved_group_id,
     rt.goods_name AS tnved_group_name,
     import.goods_weight_with_package AS goods_weight_with_package,
