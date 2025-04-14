@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS DataCore.daily_summary
 
     `transport_number` Nullable(String),
 
-    `tare_weight` Nullable(Int32),
+    `tare_weight` Nullable(Decimal(10, 3)),
 
     `organization` Nullable(String),
 
