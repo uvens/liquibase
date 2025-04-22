@@ -1,4 +1,5 @@
 CREATE MATERIALIZED VIEW default.all_enriched
+REFRESH EVERY 1 DAY
 (
 
     `month` Int32,
