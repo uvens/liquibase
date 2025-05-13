@@ -10,8 +10,8 @@ AS SELECT
     count(ic3.container_size) AS total_count,
     sum(ic3.cargo_count) AS cargo_count,
     sum(ic3.records_count) AS records_count,
-    min(ic3.teu) AS teu,
-    count(ic3.container_size) * min(ic3.teu) AS total_teu,
+    coalesce(nullIf(min(ic3.teu), 0), toInt32(container_size / 20), 0) AS teu,
+    count(ic3.container_size) * teu AS total_teu,
     ic3.terminal AS terminal
    FROM default.import_combined_cargo_check ic3
   WHERE ic3.terminal = 'НУТЭП'
