@@ -64,6 +64,22 @@ CREATE TABLE IF NOT EXISTS DataCore.rzhd_by_operations_report
 
     `operation_year` Nullable(Int32),
 
+    `wagon_number` Nullable(String),
+
+    `wagon_owner` Nullable(String),
+
+    `departure_date` Nullable(Date32),
+
+    `arrival_date` Nullable(Date32),
+
+    `planned_start_date` Nullable(Date32),
+
+    `planned_end_date` Nullable(Date32),
+
+    `fact_start_date` Nullable(Date32),
+
+    `fact_end_date` Nullable(Date32),
+
     `original_file_parsed_on` Nullable(String),
 
     `sign` Int8,

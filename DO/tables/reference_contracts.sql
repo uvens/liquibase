@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS DO.reference_contracts
 
     `contract_number` Nullable(String),
 
-    `contract_date` Nullable(Date32),
+    `contract_date` Nullable(String),
 
     `type_of_relationship` Nullable(String),
 
