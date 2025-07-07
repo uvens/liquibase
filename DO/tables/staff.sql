@@ -4,21 +4,21 @@ CREATE TABLE IF NOT EXISTS DO.staff
 
     `uuid` DEFAULT generateUUIDv4(),
 
-    `manager_id` Nullable(String),
-
     `manager_fullname` Nullable(String),
 
     `manager_email` Nullable(String),
 
-    `manager_position` Nullable(String),
+    `manager_position_name` Nullable(String),
+
+    `manager_position_id` Nullable(String),
 
     `pluralist` Nullable(Bool),
 
-    `manager_division` Nullable(String),
+    `manager_division_name` Nullable(String),
 
     `manager_division_id` Nullable(String),
 
-    `manager_department` Nullable(String),
+    `manager_department_name` Nullable(String),
 
     `manager_department_id` Nullable(String),
 
