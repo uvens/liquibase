@@ -36,11 +36,11 @@ CREATE TABLE IF NOT EXISTS DataCore.register_orders
 
     `project_crm_uid` Nullable(String),
 
-    `transport_units_plan` Nullable(Int32),
+    `transport_units_plan` Nullable(String),
 
-    `container_dc_plan` Nullable(Int32),
+    `container_dc_plan` Nullable(Int64),
 
-    `container_hc_plan` Nullable(Int32),
+    `container_hc_plan` Nullable(Int64),
 
     `is_multimodality` Nullable(Bool),
 
